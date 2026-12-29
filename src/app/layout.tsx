@@ -3,6 +3,7 @@ import { Big_Shoulders, IBM_Plex_Mono, IBM_Plex_Sans_Condensed } from "next/font
 import { AppNav } from "@/components/ui/AppNav";
 import { ServiceWorker } from "@/components/pwa/ServiceWorker";
 import { HydrateStores } from "@/components/ui/HydrateStores";
+import { withBase } from "@/lib/base-path";
 import "./globals.css";
 
 // Self-hosted at build time by next/font: no runtime requests (RNF-06, offline).
@@ -18,7 +19,7 @@ export const metadata: Metadata = {
   title: "Afinador",
   description: "Afinador cromático universal y probador de armónicas",
   applicationName: "Afinador",
-  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  icons: { icon: withBase("/icons/icon-192.png"), apple: withBase("/icons/apple-touch-icon.png") },
   appleWebApp: { capable: true, title: "Afinador", statusBarStyle: "black-translucent" },
 };
 

@@ -6,7 +6,9 @@ import path from "node:path";
 
 const OUT = "out";
 const TEMPLATE = "public/sw.js";
-const EXCLUDE = new Set(["/sw.js"]);
+const EXCLUDE = new Set(["/sw.js", "/.nojekyll"]);
+// Same base path the app was built with (GitHub Pages: /AppAfinador).
+const BASE = (process.env.NEXT_PUBLIC_BASE_PATH ?? "").replace(/\/+$/, "");
 
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -37,6 +39,7 @@ if (!template.includes("/*__PRECACHE__*/ []") || !template.includes("__VERSION__
   console.error("build-sw: template placeholders missing in public/sw.js");
   process.exit(1);
 }
-const sw = template.replace("/*__PRECACHE__*/ []", JSON.stringify(files)).replace("__VERSION__", version);
+const urls = files.map((url) => BASE + url);
+const sw = template.replace("/*__PRECACHE__*/ []", JSON.stringify(urls)).replace("__VERSION__", version);
 fs.writeFileSync(path.join(OUT, "sw.js"), sw);
-console.log(`build-sw: ${files.length} files precached, version ${version}`);
+console.log(`build-sw: ${urls.length} files precached under "${BASE || "/"}", version ${version}`);

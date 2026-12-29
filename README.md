@@ -1,5 +1,9 @@
 # Afinador
 
+[![CI](https://github.com/CbedoyaRamirez/AppAfinador/actions/workflows/ci.yml/badge.svg)](https://github.com/CbedoyaRamirez/AppAfinador/actions/workflows/ci.yml)
+
+**App publicada:** https://cbedoyaramirez.github.io/AppAfinador/ (ábrela en el móvil para instalarla como PWA).
+
 PWA de alta precisión: **afinador cromático** para guitarras (6/7/8 cuerdas) y bajos (4/5/6 cuerdas) y **probador de armónicas** diatónicas y cromáticas. Funciona sin conexión y el audio nunca sale del dispositivo.
 
 - Especificación: [`docs/SPEC.md`](docs/SPEC.md) · Arquitectura: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) · Plan: [`docs/PLAN.md`](docs/PLAN.md)
@@ -32,13 +36,26 @@ Añade `?debug=1` a la URL para ver latencia (p50/p95), FPS, frecuencia de muest
 npm run typecheck      # next typegen + tsc --noEmit
 npm run lint           # ESLint (incluye reglas de capas puras)
 npm run test           # Vitest: DSP, instrumentos, audio, utilidades
-npm run test:coverage  # cobertura de src/dsp y src/instruments (umbral 95 %)
+npm run test:coverage  # cobertura de src/dsp y src/instruments (umbral 95 %; excluye el benchmark de tiempos)
 npm run e2e            # build + Playwright (Chromium, Firefox, WebKit)
 ```
 
 La primera vez, instala los navegadores de Playwright: `npx playwright install chromium firefox webkit`.
 
 > Playwright WebKit para Windows no incluye Web Audio: en ese proyecto solo corren las pruebas sin audio (etiqueta `@audio` excluida). Safari real se verifica manualmente.
+
+## CI/CD
+
+GitHub Actions (`.github/workflows/ci.yml`) ejecuta en cada push y pull request: typecheck → lint → tests con cobertura → build bajo `/AppAfinador` → E2E en Chromium, Firefox y WebKit. Cada push a `master` con todo en verde despliega ese mismo build en GitHub Pages.
+
+Reproducir localmente el build de producción (bajo la sub-ruta de GitHub Pages):
+
+```bash
+NEXT_PUBLIC_BASE_PATH=/AppAfinador npm run build
+BASE_PATH=/AppAfinador npx playwright test      # E2E contra http://localhost:4320/AppAfinador/
+```
+
+> En Git Bash para Windows antepón `MSYS_NO_PATHCONV=1` para que no convierta `/AppAfinador` en una ruta de Windows.
 
 ## Build y despliegue
 

@@ -10,7 +10,7 @@ test.describe("permissions (RF-U06)", { tag: "@audio" }, () => {
   ] as const) {
     test(`${name} shows "${title}" with a retry`, async ({ page }) => {
       await installFakeMic(page, { fail: name });
-      await page.goto("/tuner");
+      await page.goto("tuner");
       await startMic(page);
       // Scoped to <main>: Next's route announcer is also role="alert".
       await expect(page.getByRole("main").getByRole("alert")).toContainText(title);
@@ -24,14 +24,14 @@ test("unsupported browser (no AudioWorklet) gets a clear message (RF-U06)", asyn
     // @ts-expect-error -- simulate a browser without AudioWorklet
     delete window.AudioWorkletNode;
   });
-  await page.goto("/tuner");
+  await page.goto("tuner");
   await startMic(page);
   await expect(page.getByRole("main").getByRole("alert")).toContainText("Navegador no compatible");
 });
 
 test.describe("settings (RF-U07, RN-01)", () => {
   test("A4 persists and drives the tuner", async ({ page }) => {
-    await page.goto("/settings");
+    await page.goto("settings");
     const a4 = page.getByLabel("La 4 (A4)");
     // The prerendered input can be filled before React hydrates; retry until it sticks.
     await expect(async () => {
@@ -45,7 +45,7 @@ test.describe("settings (RF-U07, RN-01)", () => {
   });
 
   test("light theme applies to the document", async ({ page }) => {
-    await page.goto("/settings");
+    await page.goto("settings");
     await page.getByRole("radio", { name: "Claro" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   });
@@ -55,7 +55,7 @@ test.describe("accessibility (RF-U01)", () => {
   for (const route of ["/", "/tuner", "/harmonica", "/settings"]) {
     test(`${route} has no serious or critical axe violations`, async ({ page }) => {
       await installFakeMic(page, { frequency: 110 });
-      await page.goto(route);
+      await page.goto(route === "/" ? "./" : route.slice(1));
       if (route === "/tuner" || route === "/harmonica") await startMic(page);
       await page.waitForTimeout(500);
       const results = await new AxeBuilder({ page }).analyze();
@@ -69,7 +69,7 @@ test.describe("responsive layout (RF-U02)", () => {
   for (const route of ["/", "/tuner", "/harmonica", "/settings"]) {
     test(`${route} has no horizontal overflow`, async ({ page }) => {
       await installFakeMic(page, { frequency: 110 });
-      await page.goto(route);
+      await page.goto(route === "/" ? "./" : route.slice(1));
       if (route === "/tuner" || route === "/harmonica") await startMic(page);
       await page.waitForTimeout(400);
       const { scrollWidth, clientWidth } = await page.evaluate(() => ({
@@ -79,4 +79,31 @@ test.describe("responsive layout (RF-U02)", () => {
       expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
     });
   }
+});
+
+test.describe("assets under the base path (ARCHITECTURE §8, RNF-05)", () => {
+  test("head links, manifest icons, service worker and worklet all resolve", async ({ page, baseURL }) => {
+    await page.goto("./");
+    const base = new URL(baseURL!).pathname; // "/" locally, "/AppAfinador/" in CI
+    const headLinks = await page.evaluate(() =>
+      [...document.querySelectorAll<HTMLLinkElement>('link[rel="manifest"], link[rel~="icon"], link[rel="apple-touch-icon"]')].map(
+        (l) => l.href,
+      ),
+    );
+    expect(headLinks.length).toBeGreaterThanOrEqual(3);
+    const manifestUrl = headLinks.find((h) => h.includes("manifest"))!;
+    const manifest = await (await page.request.get(manifestUrl)).json();
+    expect(manifest.start_url).toBe(base);
+    expect(manifest.scope).toBe(base);
+    const urls = [
+      ...headLinks,
+      ...manifest.icons.map((i: { src: string }) => new URL(i.src, manifestUrl).href),
+      new URL("sw.js", baseURL).href,
+      new URL("worklets/pitch-processor.js", baseURL).href,
+    ];
+    for (const url of urls) {
+      expect(new URL(url).pathname.startsWith(base), url).toBe(true);
+      expect((await page.request.get(url)).status(), url).toBe(200);
+    }
+  });
 });

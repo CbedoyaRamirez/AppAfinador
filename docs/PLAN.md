@@ -153,6 +153,28 @@ Si la matriz de precisión **no** pasa en C7–C8 con ADR-02, se implementa el *
 
 ---
 
+## Sprint 5 — CI/CD y despliegue en GitHub Pages
+
+**Objetivo:** que cada cambio pase automáticamente todos los gates y que la app esté publicada por HTTPS en https://cbedoyaramirez.github.io/AppAfinador/ (RNF-09).
+
+| ID | Tarea | Archivos | Req. | Tam. |
+|---|---|---|---|---|
+| S5-01 | Documentación del sprint: RNF-09, ARCH §8.1 + ADR-11, este plan, estado en CLAUDE.md | `docs/*`, `CLAUDE.md` | RNF-09 | S |
+| S5-02 | Base path configurable `NEXT_PUBLIC_BASE_PATH` + `withBase()` (con test) | `src/lib/base-path.ts`, `next.config.ts` | RNF-09 | S |
+| S5-03 | URLs de `public/` con base: worklet (movido a `engine.ts`), registro del SW con `scope`, manifest, iconos del head; `public/.nojekyll` | `src/audio/engine.ts`, `src/components/pwa/ServiceWorker.tsx`, `src/app/manifest.ts`, `src/app/layout.tsx` | RNF-05 | S |
+| S5-04 | Service worker consciente de la base (`registration.scope`) y precache prefijado | `public/sw.js`, `scripts/build-sw.mjs` | RNF-05 | S |
+| S5-05 | E2E bajo base path: `serve-out` con `BASE_PATH`, `baseURL` con sub-ruta, navegación relativa, WebKit con audio fuera de Windows, test de recursos bajo la base | `scripts/serve-out.mjs`, `playwright.config.ts`, `tests/e2e/*` | RNF-09 | M |
+| S5-06 | Workflow de GitHub Actions: quality → e2e → deploy | `.github/workflows/ci.yml` | RNF-09 | S |
+| S5-07 | Activar Pages (fuente: GitHub Actions), PR `sprint-5` → `master` con CI en verde, merge y despliegue | GitHub | RNF-09 | S |
+| S5-08 | README con URL pública, badge de CI y ejecución local con base path | `README.md` | — | S |
+
+### DoD Sprint 5
+- [ ] Gates locales en verde y E2E en verde con y sin `BASE_PATH=/AppAfinador`.
+- [ ] CI en verde en el PR y en `master`; job `deploy` correcto.
+- [ ] La URL pública carga, detecta con micrófono simulado, sirve manifest/iconos y funciona offline.
+
+---
+
 ## 5. Matriz de trazabilidad (requisito → sprint → verificación)
 
 | Requisito | Sprint | Verificación |
@@ -175,6 +197,7 @@ Si la matriz de precisión **no** pasa en C7–C8 con ADR-02, se implementa el *
 | RNF-06 | Todos | Revisión: sin `fetch` de audio; sin analítica |
 | RNF-07 | S2 (manual), S4 (3 motores E2E) | Playwright |
 | RNF-08 | Todos | gates por tarea |
+| RNF-09 | S5 | `.github/workflows/ci.yml` + test de recursos bajo la base |
 
 ---
 
@@ -199,7 +222,8 @@ Si la matriz de precisión **no** pasa en C7–C8 con ADR-02, se implementa el *
 | Sprint 1 — Core DSP | ✅ Completado (pendiente de aprobación) | 2026-12-29 | ADR-02 revisada (NSDF continua); criterio de ruido redefinido sobre la mediana de 300 ms (aprobado) |
 | Sprint 2 — Audio Engine & Tuner UI | ✅ Completado (pendiente de aprobación y prueba manual con instrumento real) | 2026-12-29 | Smoke headless (Chromium, micro simulado): latencia p95 12–15 ms, 0 long tasks, 0 frames > 20 ms en 10 s |
 | Sprint 3 — Harmonica Tester | ✅ Completado (pendiente de aprobación y prueba con armónica real) | 2026-12-29 | Smoke headless: CA-H01, resaltado doble G4, diagnóstico de 20 lengüetas con fallos inyectados (+20 ¢ y silencio) y exportación PNG/JSON. Preset `harmonica` ampliado a C3 (cromática 16). Regla de rearme añadida a RF-H31 |
-| Sprint 4 — PWA, calibración y E2E | ✅ Completado (pendiente de aprobación) | 2026-12-29 | 106 E2E en verde (Chromium móvil/escritorio, Firefox, WebKit sin audio, fake capture). Hallazgos corregidos: recarga del SW en la primera instalación, desbordamiento horizontal del menú a 360 px, nombres accesibles de cuerdas (WCAG 2.5.3). Lighthouse no ejecutado (manual) |
+| Sprint 4 — PWA, calibración y E2E | ✅ Completado | 2026-12-29 | 106 E2E en verde (Chromium móvil/escritorio, Firefox, WebKit sin audio, fake capture). Hallazgos corregidos: recarga del SW en la primera instalación, desbordamiento horizontal del menú a 360 px, nombres accesibles de cuerdas (WCAG 2.5.3). Lighthouse no ejecutado (manual) |
+| Sprint 5 — CI/CD y GitHub Pages | 🚧 En curso | — | — |
 
 ---
 

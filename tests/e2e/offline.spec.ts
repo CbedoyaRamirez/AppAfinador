@@ -6,7 +6,7 @@ import { expectNote } from "./helpers/readout";
 
 test("works offline after the first visit", async ({ page, context }) => {
   await installFakeMic(page, { frequency: 146.83, type: "sawtooth" });
-  await page.goto("/");
+  await page.goto("./");
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
@@ -15,13 +15,13 @@ test("works offline after the first visit", async ({ page, context }) => {
   await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
 
   await context.setOffline(true);
-  await page.goto("/tuner");
+  await page.goto("tuner");
   await page.getByRole("radio", { name: "Cromático" }).click();
   await startMic(page);
   await expectNote(page, "D3", 0);
 
-  await page.goto("/harmonica");
+  await page.goto("harmonica");
   await expect(page.getByRole("grid", { name: "Mapa de celdas" }).or(page.getByRole("button", { name: "Activar micrófono" }))).toBeVisible();
-  await page.goto("/settings");
+  await page.goto("settings");
   await expect(page.getByRole("heading", { name: "Ajustes" })).toBeVisible();
 });

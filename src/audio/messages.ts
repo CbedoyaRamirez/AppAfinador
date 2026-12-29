@@ -1,7 +1,6 @@
 /** Message contract between the main thread and the pitch worklet (ARCHITECTURE §3.3). */
 
 export const PITCH_PROCESSOR_NAME = "pitch-processor";
-export const PITCH_PROCESSOR_URL = "/worklets/pitch-processor.js";
 
 /** Samples between analyses (RN-07). */
 export const HOP_SIZE = 512;

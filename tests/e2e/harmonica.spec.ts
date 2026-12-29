@@ -17,7 +17,7 @@ function reportCell(page: Page, hole: number, row: "Sopla" | "Aspira") {
 test.describe("harmonica (SPEC §4.9)", { tag: "@audio" }, () => {
   test("CA-H01: 369.99 Hz on a C harp is a ½-step draw bend on hole 2", async ({ page }) => {
     await installFakeMic(page, { frequency: 369.99, type: "triangle" });
-    await page.goto("/harmonica");
+    await page.goto("harmonica");
     await startMic(page);
     await expect(page.locator('[data-cell="2-draw-1-0"][data-active="true"]')).toBeVisible({ timeout: 5000 });
     await expect(page.getByText(/Bend ½ · Gb4 · (0|\+1|−1) ¢/)).toBeVisible();
@@ -25,7 +25,7 @@ test.describe("harmonica (SPEC §4.9)", { tag: "@audio" }, () => {
 
   test("RF-H11: G4 highlights both hole 3 blow and hole 2 draw", async ({ page }) => {
     await installFakeMic(page, { frequency: 392, type: "triangle" });
-    await page.goto("/harmonica");
+    await page.goto("harmonica");
     await startMic(page);
     await expect(page.locator('[data-cell="3-blow-0-0"][data-active="true"]')).toBeVisible({ timeout: 5000 });
     await expect(page.locator('[data-cell="2-draw-0-0"][data-active="true"]')).toBeVisible();
@@ -33,7 +33,7 @@ test.describe("harmonica (SPEC §4.9)", { tag: "@audio" }, () => {
 
   test("CA-H02: an A harp starts at A3 and ends at A6", async ({ page }) => {
     await installFakeMic(page, { frequency: 220 });
-    await page.goto("/harmonica");
+    await page.goto("harmonica");
     await page.getByLabel("Tonalidad").selectOption("A");
     await startMic(page);
     await expect(page.getByRole("button", { name: /^Celda 1, Sopla ↑: A3/ })).toBeVisible();
@@ -47,7 +47,7 @@ test.describe("harmonica (SPEC §4.9)", { tag: "@audio" }, () => {
     test(`CA-H03/H04: draw 5 at −29.22 ¢ is "${status}" in ${label}`, async ({ page }) => {
       await presetSettings(page, { temperament });
       await installFakeMic(page, { frequency: 698.4565 * 2 ** (-29.22 / 1200), type: "triangle", gain: 0 });
-      await page.goto("/harmonica");
+      await page.goto("harmonica");
       await startMic(page);
       await openDiagnosis(page);
       await reportCell(page, 5, "Aspira").click(); // re-measure this reed
@@ -58,7 +58,7 @@ test.describe("harmonica (SPEC §4.9)", { tag: "@audio" }, () => {
 
   test("CA-H05: a silent reed is marked blocked after 3 s", async ({ page }) => {
     await installFakeMic(page, { frequency: 261.63, type: "triangle", gain: 0 });
-    await page.goto("/harmonica");
+    await page.goto("harmonica");
     await startMic(page);
     await openDiagnosis(page);
     await reportCell(page, 1, "Sopla").click();
@@ -67,7 +67,7 @@ test.describe("harmonica (SPEC §4.9)", { tag: "@audio" }, () => {
 
   test("CA-H06: report has 20 reeds (diatonic) and 64 (chromatic 16); JSON export", async ({ page }) => {
     await installFakeMic(page, { frequency: 261.63, gain: 0 });
-    await page.goto("/harmonica");
+    await page.goto("harmonica");
     await startMic(page);
     await openDiagnosis(page);
     const cells = page.getByRole("button", { name: /^Celda \d+ (Sopla|Aspira)/ });
@@ -86,7 +86,7 @@ test.describe("harmonica (SPEC §4.9)", { tag: "@audio" }, () => {
 
   test("measures a reed played in tune, then waits for a breath before the next", async ({ page }) => {
     await installFakeMic(page, { frequency: 392, type: "triangle", gain: 0 });
-    await page.goto("/harmonica");
+    await page.goto("harmonica");
     await startMic(page);
     await openDiagnosis(page);
     await reportCell(page, 2, "Aspira").click();

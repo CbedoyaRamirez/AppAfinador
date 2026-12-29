@@ -7,7 +7,7 @@ import { expectNote, readNote } from "./helpers/readout";
 test.describe("tuner (SPEC §3.4)", { tag: "@audio" }, () => {
   test("CA-T01: 82.41 Hz in chromatic mode reads E2, 82.41 Hz, 0 ¢", async ({ page }) => {
     await installFakeMic(page, { frequency: 82.4069, type: "sawtooth" });
-    await page.goto("/tuner");
+    await page.goto("tuner");
     await page.getByRole("radio", { name: "Cromático" }).click();
     await startMic(page);
     await expectNote(page, "E2", 0);
@@ -17,7 +17,7 @@ test.describe("tuner (SPEC §3.4)", { tag: "@audio" }, () => {
   test("CA-T02: with A4 = 432 Hz a 432 Hz tone reads A4, 0 ¢", async ({ page }) => {
     await presetSettings(page, { a4: 432 });
     await installFakeMic(page, { frequency: 432, type: "triangle" });
-    await page.goto("/tuner");
+    await page.goto("tuner");
     await page.getByRole("radio", { name: "Cromático" }).click();
     await startMic(page);
     await expectNote(page, "A4", 0);
@@ -25,7 +25,7 @@ test.describe("tuner (SPEC §3.4)", { tag: "@audio" }, () => {
 
   test("CA-T03: 5-string bass, 30.87 Hz with harmonics reads B0 without octave error", async ({ page }) => {
     await installFakeMic(page, { frequency: 30.8677, type: "sawtooth" });
-    await page.goto("/tuner");
+    await page.goto("tuner");
     await page.getByRole("radio", { name: "Guiado" }).click();
     await page.getByLabel("Instrumento").selectOption("bass5");
     await startMic(page);
@@ -35,7 +35,7 @@ test.describe("tuner (SPEC §3.4)", { tag: "@audio" }, () => {
   test("CA-T04: noise below the gate shows no note", async ({ page }) => {
     // White noise at ≈ −62 dBFS RMS, gate at the default −50 dBFS.
     await installFakeMic(page, { noise: 0.0014 });
-    await page.goto("/tuner");
+    await page.goto("tuner");
     await startMic(page);
     await page.waitForTimeout(1500);
     const r = await readNote(page);
@@ -45,7 +45,7 @@ test.describe("tuner (SPEC §3.4)", { tag: "@audio" }, () => {
 
   test("CA-T05: standard guitar, 80 Hz targets string 6 (E2) at −51 ¢ and says to tune up", async ({ page }) => {
     await installFakeMic(page, { frequency: 80, type: "sawtooth" });
-    await page.goto("/tuner");
+    await page.goto("tuner");
     await page.getByRole("radio", { name: "Guiado" }).click();
     await startMic(page);
     await expectNote(page, "E2", -51, 1);
@@ -54,7 +54,7 @@ test.describe("tuner (SPEC §3.4)", { tag: "@audio" }, () => {
 
   test("CA-T06: a steady in-tune string becomes 'Afinada'", async ({ page }) => {
     await installFakeMic(page, { frequency: 110, type: "sawtooth" });
-    await page.goto("/tuner");
+    await page.goto("tuner");
     await page.getByRole("radio", { name: "Guiado" }).click();
     await startMic(page);
     await expect(page.getByText("✓ Afinado")).toBeVisible({ timeout: 5000 });
@@ -63,7 +63,7 @@ test.describe("tuner (SPEC §3.4)", { tag: "@audio" }, () => {
 
   test("follows pitch changes and switches to the strobe view", async ({ page }) => {
     await installFakeMic(page, { frequency: 196, type: "sawtooth" });
-    await page.goto("/tuner");
+    await page.goto("tuner");
     await page.getByRole("radio", { name: "Cromático" }).click();
     await startMic(page);
     await expectNote(page, "G3", 0);
@@ -75,7 +75,7 @@ test.describe("tuner (SPEC §3.4)", { tag: "@audio" }, () => {
 
   test("reference tone plays a string note and pauses detection", async ({ page }) => {
     await installFakeMic(page, { frequency: 110, type: "sawtooth" });
-    await page.goto("/tuner");
+    await page.goto("tuner");
     await page.getByRole("radio", { name: "Guiado" }).click();
     await startMic(page);
     await page.getByRole("button", { name: "▶ Tocar" }).click();

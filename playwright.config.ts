@@ -2,11 +2,16 @@ import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const PORT = 4320;
+/** Sub-path the build was made for (CI: /AppAfinador, same as NEXT_PUBLIC_BASE_PATH). */
+const BASE_PATH = (process.env.BASE_PATH ?? "").replace(/\/+$/, "");
+/** Playwright's WebKit for Windows ships without Web Audio / mediaDevices. */
+const WEBKIT_HAS_AUDIO = process.platform !== "win32";
 export const FAKE_CAPTURE_WAV = path.resolve("test-results/fixtures/a2-110hz.wav");
 
 /**
  * E2E against the static export (ARCHITECTURE §7.2). Run `npm run build` first
  * (`npm run e2e` does both). Audio is injected per test via tests/e2e/helpers/fake-mic.ts.
+ * Specs navigate with relative paths ("tuner") so they work under any base path.
  */
 export default defineConfig({
   testDir: "tests/e2e",
@@ -16,13 +21,13 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   timeout: 30_000,
   use: {
-    baseURL: `http://localhost:${PORT}`,
+    baseURL: `http://localhost:${PORT}${BASE_PATH}/`,
     trace: "retain-on-failure",
   },
   webServer: {
     command: `node scripts/serve-out.mjs`,
-    env: { PORT: String(PORT) },
-    url: `http://localhost:${PORT}`,
+    env: { PORT: String(PORT), BASE_PATH },
+    url: `http://localhost:${PORT}${BASE_PATH}/`,
     reuseExistingServer: !process.env.CI,
   },
   projects: [
@@ -53,9 +58,9 @@ export default defineConfig({
     {
       name: "webkit-mobile",
       testIgnore: /fake-capture|offline|latency/,
-      // Playwright's WebKit for Windows ships without Web Audio / mediaDevices:
-      // audio tests cannot run there (real Safari is verified manually, PLAN §6).
-      grepInvert: /@audio/,
+      // Audio tests run on WebKit only where it has Web Audio (Linux CI); real
+      // Safari is still verified manually (PLAN §6).
+      ...(WEBKIT_HAS_AUDIO ? {} : { grepInvert: /@audio/ }),
       use: { ...devices["iPhone 13"], viewport: { width: 360, height: 740 }, screen: { width: 360, height: 740 } },
     },
     {
