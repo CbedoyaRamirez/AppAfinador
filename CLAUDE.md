@@ -16,8 +16,10 @@ No se escribe código de implementación sin que la fase correspondiente esté *
 | 1 — Especificación | `docs/SPEC.md` | ✅ Aprobada (2026-12-29) |
 | 2 — Arquitectura | `docs/ARCHITECTURE.md` | ✅ Aprobada (2026-12-29) |
 | 3 — Plan | `docs/PLAN.md` (4 sprints) | ✅ Aprobada (2026-12-29) |
-| Sprint 1 — Core DSP | `src/dsp` + `tests/dsp` | ✅ Completado (pendiente de aprobación) |
-| Sprints 2–4 | Código + tests | ⏳ Pendiente |
+| Sprint 1 — Core DSP | `src/dsp` + `tests/dsp` | ✅ Aprobado (2026-12-29) |
+| Sprint 2 — Audio Engine & Tuner UI | `src/audio`, `src/state`, `/tuner` | ✅ Completado (pendiente de prueba manual) |
+| Sprint 3 — Harmonica Tester | `src/instruments/harmonica`, `/harmonica` | ✅ Completado (pendiente de aprobación) |
+| Sprint 4 | PWA, ajustes, tono de referencia, E2E | ⏳ Pendiente |
 
 Al cerrar cada fase o sprint: actualiza esta tabla, detente y pide confirmación antes de continuar.
 
@@ -65,9 +67,10 @@ Nunca uses `--no-verify` ni desactives reglas de lint o tests para pasar un gate
 - Estado de UI en `src/state`. Las preferencias (A4, noise gate, EMA, temperamento) se persisten en `localStorage`.
 - Commits pequeños con mensajes en inglés en modo imperativo. Solo se hace commit cuando el usuario lo pide.
 
-## Comandos (se definen en el Sprint 1)
+## Comandos
 ```bash
-npm run dev         # Next.js dev server
+npm run dev         # Worklet watch (esbuild) + Next.js dev server
+npm run build:worklet # Bundle src/audio/worklet → public/worklets (also runs before build)
 npm run build       # Production build
 npm run typecheck   # tsc --noEmit
 npm run lint        # eslint .

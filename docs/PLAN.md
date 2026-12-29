@@ -186,6 +186,7 @@ Si la matriz de precisión **no** pasa en C7–C8 con ADR-02, se implementa el *
 | `detect()` > 5 ms | S1 | S1-11 en rojo | Optimizar FFT (tablas, tipado), reducir W a 2048 fuera del modo grave |
 | Diferencias de Safari iOS con AudioWorklet / sampleRate | S2 | Prueba manual | Parametrización por `sampleRate`; *workarounds* documentados en ARCH |
 | WebKit/Firefox en Playwright no permiten la inyección de micrófono | S4 | S4-06 | El helper `addInitScript` no depende de flags; si un motor falla, se marca como `test.fixme` con un ticket y se informa |
+| Prefetch de segmentos RSC en export estático: el cliente pide `ruta/__next.ruta.__PAGE__.txt` pero el build escribe `ruta/__next.ruta/__PAGE__.txt` (404 inocuo, Next cae al payload completo) | S4 | S4-05 | El Service Worker / hosting reescribe `__next.<seg>.<file>` → `__next.<seg>/<file>`; verificar en `offline.spec.ts` |
 | Versiones mayores nuevas del stack (Next 16, Vitest 5, TS 7) con *breaking changes* | S1 | S1-01 | Consultar la documentación vigente (ctx7) antes de configurar; fijar las versiones exactas |
 
 ---
@@ -195,8 +196,8 @@ Si la matriz de precisión **no** pasa en C7–C8 con ADR-02, se implementa el *
 | Sprint | Estado | Fecha cierre | Notas |
 |---|---|---|---|
 | Sprint 1 — Core DSP | ✅ Completado (pendiente de aprobación) | 2026-12-29 | ADR-02 revisada (NSDF continua); criterio de ruido redefinido sobre la mediana de 300 ms (aprobado) |
-| Sprint 2 — Audio Engine & Tuner UI | ⏳ Pendiente | — | — |
-| Sprint 3 — Harmonica Tester | ⏳ Pendiente | — | — |
+| Sprint 2 — Audio Engine & Tuner UI | ✅ Completado (pendiente de aprobación y prueba manual con instrumento real) | 2026-12-29 | Smoke headless (Chromium, micro simulado): latencia p95 12–15 ms, 0 long tasks, 0 frames > 20 ms en 10 s |
+| Sprint 3 — Harmonica Tester | ✅ Completado (pendiente de aprobación y prueba con armónica real) | 2026-12-29 | Smoke headless: CA-H01, resaltado doble G4, diagnóstico de 20 lengüetas con fallos inyectados (+20 ¢ y silencio) y exportación PNG/JSON. Preset `harmonica` ampliado a C3 (cromática 16). Regla de rearme añadida a RF-H31 |
 | Sprint 4 — PWA, calibración y E2E | ⏳ Pendiente | — | — |
 
 ---

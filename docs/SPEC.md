@@ -236,7 +236,7 @@ Extremos: C4 261.63 Hz (celda 1 blow) – C#7 2217.46 Hz (celda 12 blow + slide)
 | ID | Requisito |
 |---|---|
 | RF-H30 | Flujo guiado lengüeta por lengüeta: celda 1 blow → celda 1 draw → celda 2 blow … En cromáticas se repite con el slide dentro. El usuario puede saltar a o repetir cualquier lengüeta. |
-| RF-H31 | Una lectura es **válida** cuando el pitch se mantiene estable (desviación típica < 3 ¢) durante **≥ 300 ms** con el gate abierto. Se registra la mediana de los cents de esa ventana. |
+| RF-H31 | Una lectura es **válida** cuando el pitch se mantiene estable (desviación típica < 3 ¢) durante **≥ 300 ms** con el gate abierto. Se registra la mediana de los cents de esa ventana. Tras pasar automáticamente a la siguiente lengüeta hace falta una **pausa** (al menos un frame de silencio o sin claridad) antes de medir, para que una nota que sigue sonando no se asigne a otra lengüeta con la misma altura (p. ej. celda 2 aspirada = celda 3 soplada = G4). |
 | RF-H32 | Clasificación respecto a la frecuencia objetivo del perfil de temperamento activo (RN-H03):<br>• **Óptima**: `|Δ| ≤ 5 ¢` (verde)<br>• **Aceptable**: `5 ¢ < |Δ| ≤ 10 ¢` (ámbar; ajuste opcional)<br>• **Desafinada**: `|Δ| > 10 ¢` (rojo; requiere ajuste de lengüeta, indicando "limar en la punta para subir / en la base para bajar")<br>• **Obstruida / Sin respuesta**: sin lectura válida en **3 s**, o pitch fuera de ±50 ¢ del objetivo (gris) |
 | RF-H33 | **Reporte final**: cuadrícula de 20/48/64 lengüetas con estado y cents, resumen (n.º por estado) y metadatos (modelo, tonalidad, A4, temperamento, fecha). |
 | RF-H34 | El reporte se exporta como **PNG** (imagen del reporte) y **JSON** (datos crudos, esquema versionado). |

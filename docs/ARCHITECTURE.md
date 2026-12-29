@@ -88,7 +88,7 @@ GainNode (gain = 0)  ──▶ destination     ◀── mantiene el nodo "tirad
 | `guitar` (6 cuerdas) | 50 Hz | 1500 Hz | 2048 | C2–E4 + armónicos |
 | `guitar-extended` (7/8) | 35 Hz | 1500 Hz | 4096 | F#1–E4 |
 | `bass` (4/5/6) | 25 Hz | 400 Hz | 4096 | B0–C3 |
-| `harmonica` | 120 Hz | bypass | 2048 | G3–F#7 (196–2960 Hz) |
+| `harmonica` | 90 Hz | bypass | 2048 | C3–F#7 (130.8–2960 Hz; cromática 16 incluida) |
 
 Los filtros son Butterworth de 2.º orden (`Q = 0.7071`). Al cambiar de preset se usa `setTargetAtTime` (τ = 20 ms) para evitar clics y transitorios que confundan al detector.
 
@@ -304,6 +304,7 @@ type Temperament = (reed: Reed) => number;  // offset in cents vs ET (RN-H03)
       └────────────── retry(reed) ◀────────────── next() avanza al siguiente pendiente
 ```
 - Es un reducer puro: `(state, event: { type, now, reading? }) → state`. El tiempo es inyectado.
+- **Rearme** (`armed`): tras un avance automático se ignoran las lecturas hasta el primer frame de silencio o sin claridad; las acciones del usuario (empezar, repetir, saltar) arman de inmediato. Evita acreditar a la lengüeta siguiente una nota compartida que sigue sonando.
 - Clasificación (RF-H32): `|Δ| ≤ 5 → optimal`, `≤ 10 → acceptable`, `> 10 → out-of-tune`, sin lectura → `blocked`. Δ se mide contra `targetFrequency` con el temperamento activo.
 - Orden: (hole 1 blow, hole 1 draw, …). En cromáticas sigue un segundo recorrido con el slide dentro.
 
