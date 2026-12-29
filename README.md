@@ -36,7 +36,7 @@ Añade `?debug=1` a la URL para ver latencia (p50/p95), FPS, frecuencia de muest
 npm run typecheck      # next typegen + tsc --noEmit
 npm run lint           # ESLint (incluye reglas de capas puras)
 npm run test           # Vitest: DSP, instrumentos, audio, utilidades
-npm run test:coverage  # cobertura de src/dsp y src/instruments (umbral 95 %)
+npm run test:coverage  # cobertura de src/dsp y src/instruments (umbral 95 %; excluye el benchmark de tiempos)
 npm run e2e            # build + Playwright (Chromium, Firefox, WebKit)
 ```
 

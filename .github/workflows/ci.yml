@@ -32,6 +32,9 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run lint
+      # Timing budgets (mpm.performance, RNF-01) run uninstrumented; coverage
+      # instrumentation inflates timings, so the coverage run excludes that file.
+      - run: npm run test
       - run: npm run test:coverage
 
   e2e:

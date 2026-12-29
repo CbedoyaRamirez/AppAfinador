@@ -12,7 +12,7 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage",
+    "test:coverage": "vitest run --coverage --exclude tests/dsp/mpm.performance.test.ts",
     "postbuild": "node scripts/build-sw.mjs",
     "gen:icons": "node scripts/gen-icons.mjs",
     "test:e2e": "playwright test",
