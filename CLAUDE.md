@@ -18,8 +18,8 @@ No se escribe código de implementación sin que la fase correspondiente esté *
 | 3 — Plan | `docs/PLAN.md` (4 sprints) | ✅ Aprobada (2026-12-29) |
 | Sprint 1 — Core DSP | `src/dsp` + `tests/dsp` | ✅ Aprobado (2026-12-29) |
 | Sprint 2 — Audio Engine & Tuner UI | `src/audio`, `src/state`, `/tuner` | ✅ Completado (pendiente de prueba manual) |
-| Sprint 3 — Harmonica Tester | `src/instruments/harmonica`, `/harmonica` | ✅ Completado (pendiente de aprobación) |
-| Sprint 4 | PWA, ajustes, tono de referencia, E2E | ⏳ Pendiente |
+| Sprint 3 — Harmonica Tester | `src/instruments/harmonica`, `/harmonica` | ✅ Completado (pendiente de prueba con armónica real) |
+| Sprint 4 — PWA, calibración y E2E | `/settings`, SW, tono, `tests/e2e` | ✅ Completado (pendiente de aprobación) |
 
 Al cerrar cada fase o sprint: actualiza esta tabla, detente y pide confirmación antes de continuar.
 
@@ -75,7 +75,8 @@ npm run build       # Production build
 npm run typecheck   # tsc --noEmit
 npm run lint        # eslint .
 npm run test        # vitest run
-npm run test:e2e    # playwright test
+npm run test:e2e    # playwright test (requires a fresh build in out/)
+npm run e2e         # build + playwright test
 ```
 
 ## Mapa de carpetas

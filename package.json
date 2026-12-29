@@ -12,7 +12,11 @@
     "lint": "eslint",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "postbuild": "node scripts/build-sw.mjs",
+    "gen:icons": "node scripts/gen-icons.mjs",
+    "test:e2e": "playwright test",
+    "e2e": "npm run build && playwright test"
   },
   "dependencies": {
     "next": "16.5.3",
@@ -21,6 +25,8 @@
     "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "1.66",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24",
     "@types/react": "^19",

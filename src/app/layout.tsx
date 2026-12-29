@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Big_Shoulders, IBM_Plex_Mono, IBM_Plex_Sans_Condensed } from "next/font/google";
 import { AppNav } from "@/components/ui/AppNav";
+import { ServiceWorker } from "@/components/pwa/ServiceWorker";
 import { HydrateStores } from "@/components/ui/HydrateStores";
 import "./globals.css";
 
@@ -16,6 +17,9 @@ const sans = IBM_Plex_Sans_Condensed({
 export const metadata: Metadata = {
   title: "Afinador",
   description: "Afinador cromático universal y probador de armónicas",
+  applicationName: "Afinador",
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "Afinador", statusBarStyle: "black-translucent" },
 };
 
 export const viewport: Viewport = {
@@ -31,6 +35,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <HydrateStores />
         <AppNav />
         {children}
+        <ServiceWorker />
       </body>
     </html>
   );

@@ -60,25 +60,25 @@ export function NoteReadout() {
   });
 
   return (
-    <div ref={rootRef} data-state="idle" className="group flex flex-col items-center text-center">
+    <div ref={rootRef} data-testid="note-readout" data-state="idle" className="group flex flex-col items-center text-center">
       <div className="flex items-start leading-none transition-opacity group-data-[state=idle]:opacity-45">
-        <span ref={letterRef} className="font-display text-[clamp(7rem,30vw,12rem)] font-black text-ink">
+        <span ref={letterRef} data-testid="note-letter" className="font-display text-[clamp(7rem,30vw,12rem)] font-black text-ink">
           –
         </span>
         <span className="mt-[0.1em] flex flex-col items-start font-display text-[clamp(2.5rem,10vw,4rem)] font-bold">
-          <span ref={accidentalRef} className="text-ink" />
-          <span ref={octaveRef} className="text-muted" />
+          <span ref={accidentalRef} data-testid="note-accidental" className="text-ink" />
+          <span ref={octaveRef} data-testid="note-octave" className="text-muted" />
         </span>
       </div>
       <div className="mt-1 flex items-baseline gap-6 font-mono tabular text-muted">
         <span>
-          <span ref={hzRef} className="text-2xl text-ink sm:text-3xl">
+          <span ref={hzRef} data-testid="note-hz" className="text-2xl text-ink sm:text-3xl">
             0.00
           </span>{" "}
           Hz
         </span>
         <span>
-          <span ref={centsRef} className="text-2xl text-(--state) sm:text-3xl">
+          <span ref={centsRef} data-testid="note-cents" className="text-2xl text-(--state) sm:text-3xl">
             0
           </span>{" "}
           ¢

@@ -28,6 +28,7 @@ export class AudioEngine {
   private ctx: AudioContext | null = null;
   private stream: MediaStream | null = null;
   private graph: AudioGraph | null = null;
+  private analyser: AnalyserNode | null = null;
   private state: EngineState = { status: "idle", error: null, sampleRate: null };
   private preset: FilterPreset | null = null;
   private user: UserDetectorSettings = {
@@ -41,6 +42,24 @@ export class AudioEngine {
 
   get current(): EngineState {
     return this.state;
+  }
+
+  /** The running AudioContext (shared with the reference tone), if any. */
+  get context(): AudioContext | null {
+    return this.state.status === "running" || this.state.status === "suspended" ? this.ctx : null;
+  }
+
+  /**
+   * Spectrum/waveform tap after the filters (RF-U04), created on first use so it
+   * costs nothing while the visualisation is off.
+   */
+  getAnalyser(): AnalyserNode | null {
+    if (!this.ctx || !this.graph) return null;
+    if (!this.analyser) {
+      this.analyser = new AnalyserNode(this.ctx, { fftSize: 4096, smoothingTimeConstant: 0.6 });
+      this.graph.lowpass.connect(this.analyser);
+    }
+    return this.analyser;
   }
 
   /** Audio clock in seconds, or null when not running. */
@@ -155,6 +174,8 @@ export class AudioEngine {
 
   private async teardown(): Promise<void> {
     document.removeEventListener("visibilitychange", this.onVisibility);
+    this.analyser?.disconnect();
+    this.analyser = null;
     if (this.graph) {
       this.graph.worklet.port.onmessage = null;
       disconnectGraph(this.graph);

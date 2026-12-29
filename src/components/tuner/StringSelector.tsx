@@ -64,18 +64,26 @@ export function StringSelector() {
                 data-string={`string-${index}`}
                 data-active="false"
                 aria-pressed={isLocked}
-                aria-label={`Cuerda ${count - index}, ${pitchClassName(midi)}${octaveOf(midi)}, ${st.text}${isLocked ? ", fijada" : ""}`}
                 onClick={() => lockString(isLocked ? null : index)}
                 className="flex min-h-20 w-full flex-col items-center justify-center rounded-md border border-line bg-panel-raised py-2 transition-colors data-[active=true]:border-ink aria-pressed:outline aria-pressed:outline-2 aria-pressed:outline-ink"
               >
-                <span className="font-mono text-[0.65rem] text-muted">{count - index}</span>
+                {/* Accessible name = visible text + sr-only words (WCAG 2.5.3 label in name). */}
+                <span className="font-mono text-[0.65rem] text-muted">
+                  <span className="sr-only">Cuerda </span>
+                  {count - index}
+                  <span className="sr-only">, </span>
+                </span>
                 <span className="font-display text-2xl leading-none font-black sm:text-3xl">
                   {letter}
                   <span className="text-lg">{accidental}</span>
                   <span className="text-sm text-muted">{octaveOf(midi)}</span>
                 </span>
-                <span className={`mt-1 text-sm ${st.cls}`} aria-hidden="true">
-                  {st.icon}
+                <span className={`mt-1 text-sm ${st.cls}`}>
+                  <span aria-hidden="true">{st.icon}</span>
+                  <span className="sr-only">
+                    , {st.text}
+                    {isLocked ? ", fijada" : ""}
+                  </span>
                 </span>
               </button>
             </li>

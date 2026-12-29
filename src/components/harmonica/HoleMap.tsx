@@ -1,7 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { noteName } from "@/dsp/note-math";
+import { getTone } from "@/audio/tone";
+import { midiToFrequency, noteName } from "@/dsp/note-math";
 import { findMatches } from "@/instruments/harmonica/bend-classifier";
 import type { HarmonicaLayout, ReedAction } from "@/instruments/harmonica/types";
 import { getLiveReading } from "@/state/live-reading";
@@ -53,6 +54,15 @@ export function HoleMap({ layout }: { layout: HarmonicaLayout }) {
   const selectedHole = useHarmonica((s) => s.selectedHole);
   const selectHole = useHarmonica((s) => s.selectHole);
   const a4 = useSettings((s) => s.a4);
+  const toneWave = useSettings((s) => s.toneWave);
+  const toneVolume = useSettings((s) => s.toneVolume);
+  const toneTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // RF-H13: tapping a cell plays its note for 1.2 s.
+  const playNote = (midi: number) => {
+    if (toneTimer.current) clearTimeout(toneTimer.current);
+    getTone().play(midiToFrequency(midi, a4), { type: toneWave, volume: toneVolume });
+    toneTimer.current = setTimeout(() => getTone().stop(), 1200);
+  };
   const [autoSlide, setAutoSlide] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
   const lastActive = useRef("");
@@ -129,16 +139,19 @@ export function HoleMap({ layout }: { layout: HarmonicaLayout }) {
                   if (midi === undefined) return <span key={h} role="gridcell" aria-hidden="true" />;
                   const natural = row.steps === 0;
                   return (
-                    <span
-                      key={h}
-                      role="gridcell"
-                      data-cell={cellKey(h, row.action, row.steps, slide)}
-                      data-active="false"
-                      className={`flex min-h-10 items-center justify-center rounded font-mono text-[0.7rem] tabular sm:text-sm transition-colors data-[active=true]:bg-in-tune data-[active=true]:font-semibold data-[active=true]:text-panel ${
-                        natural ? "bg-panel-raised text-ink" : "border border-dashed border-line text-muted"
-                      }`}
-                    >
-                      {noteName(midi, flats)}
+                    <span key={h} role="gridcell" className="flex">
+                      <button
+                        type="button"
+                        data-cell={cellKey(h, row.action, row.steps, slide)}
+                        data-active="false"
+                        onClick={() => playNote(midi)}
+                        aria-label={`Celda ${h}, ${row.label}: ${noteName(midi, flats)}. Tocar tono`}
+                        className={`flex min-h-10 flex-1 items-center justify-center rounded font-mono text-[0.7rem] tabular sm:text-sm transition-colors data-[active=true]:bg-in-tune data-[active=true]:font-semibold data-[active=true]:text-panel ${
+                          natural ? "bg-panel-raised text-ink" : "border border-dashed border-line text-muted"
+                        }`}
+                      >
+                        {noteName(midi, flats)}
+                      </button>
                     </span>
                   );
                 })}

@@ -365,10 +365,11 @@ Multiplicar A4 por `r` multiplica todas las frecuencias por `r`, lo que equivale
 
 ### 7.2 E2E (Playwright, `tests/e2e`)
 
-- **Inyección de audio determinista**: `page.addInitScript` reemplaza `navigator.mediaDevices.getUserMedia` por una función que devuelve el `MediaStream` de un `OscillatorNode` (o de un buffer con armónicos) → `MediaStreamAudioDestinationNode`. La frecuencia se controla desde el test con `window.__testSignal.set({ f, type, gainDb })`. El *hook* solo existe en builds con `NEXT_PUBLIC_E2E=1`.
+- **Inyección de audio determinista**: `page.addInitScript` (helper `tests/e2e/helpers/fake-mic.ts`) reemplaza `navigator.mediaDevices.getUserMedia` por una función que devuelve el `MediaStream` de un `OscillatorNode` o de ruido blanco → `MediaStreamAudioDestinationNode`. El test cambia frecuencia y ganancia con `setTone()`/`setGain()`. **No hay ningún hook en el código de la app**: todo vive en el test.
 - **Prueba de humo complementaria en Chromium** con `--use-fake-device-for-media-stream --use-file-for-fake-audio-capture=<wav>` (WAV sintético generado por `scripts/gen-wav.ts`).
 - Escenarios: CA-T01…T06, CA-H01…H06, permiso denegado (RF-U06), cambio de A4, offline (`context.setOffline(true)` tras la primera carga → la app sigue funcionando).
-- Proyectos: Chromium, WebKit, Firefox. Viewports 360×740 y 1280×800.
+- Proyectos: `chromium-mobile` (360×740), `chromium-desktop` (1280×800), `firefox-desktop` (1280×800), `webkit-mobile` (360×740, sin pruebas `@audio`: Playwright WebKit para Windows no tiene Web Audio) y `chromium-fake-capture`. `offline` y `latency` solo en Chromium.
+- Servidor de pruebas: `scripts/serve-out.mjs` (resuelve `ruta.html` y el *quirk* de segmentos RSC).
 
 ### 7.3 Medición de latencia (RNF-01)
 
