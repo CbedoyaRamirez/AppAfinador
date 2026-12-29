@@ -3,6 +3,8 @@
 const VERSION = "__VERSION__";
 const PRECACHE = /*__PRECACHE__*/ [];
 const CACHE = `afinador-${VERSION}`;
+/** App base path from the registration scope: "/" locally, "/AppAfinador/" on GitHub Pages. */
+const BASE = new URL(self.registration.scope).pathname;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)));
@@ -35,8 +37,10 @@ function candidates(pathname) {
   const name = pathname.slice(slash + 1);
   const segment = /^(__next\..+)\.([^.]+\.txt)$/.exec(name);
   if (segment) list.push(`${dir}${segment[1]}/${segment[2]}`);
-  if (!name.includes(".")) {
-    list.push(pathname === "/" ? "/index.html" : `${pathname.replace(/\/$/, "")}.html`);
+  if (pathname === BASE || `${pathname}/` === BASE) {
+    list.push(`${BASE}index.html`);
+  } else if (!name.includes(".")) {
+    list.push(`${pathname.replace(/\/$/, "")}.html`);
     list.push(`${pathname.replace(/\/$/, "")}/index.html`);
   }
   return list;
@@ -59,7 +63,7 @@ self.addEventListener("fetch", (event) => {
         return await fetch(request);
       } catch (error) {
         if (request.mode === "navigate") {
-          const fallback = (await cache.match("/index.html")) || (await cache.match("/404.html"));
+          const fallback = (await cache.match(`${BASE}index.html`)) || (await cache.match(`${BASE}404.html`));
           if (fallback) return fallback;
         }
         throw error;

@@ -2,12 +2,15 @@ import type { FilterPreset } from "@/dsp/presets";
 import { applyPreset, buildGraph, disconnectGraph, setInputGain, type AudioGraph } from "./graph";
 import {
   DEFAULT_DETECTOR_SETTINGS,
-  PITCH_PROCESSOR_URL,
   type DetectorSettings,
   type FromWorkletMessage,
   type ToWorkletMessage,
 } from "./messages";
+import { withBase } from "@/lib/base-path";
 import { MicrophoneError, requestMicrophone, type MicErrorKind } from "./permissions";
+
+/** Bundled worklet (scripts/build-worklet.mjs); kept out of messages.ts, which the worklet imports. */
+export const PITCH_PROCESSOR_URL = withBase("/worklets/pitch-processor.js");
 
 /** Engine lifecycle (ARCHITECTURE §2.4). */
 export type EngineStatus = "idle" | "requesting-permission" | "running" | "suspended" | "error";

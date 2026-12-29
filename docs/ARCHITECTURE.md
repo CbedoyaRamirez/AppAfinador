@@ -387,6 +387,25 @@ Multiplicar A4 por `r` multiplica todas las frecuencias por `r`, lo que equivale
 | Service Worker | `public/sw.js` **propio** (sin plugin). Tras `next build`, el script `scripts/build-sw.ts` recorre `out/`, genera el manifiesto de precache con hashes y lo inyecta en `out/sw.js`. Estrategia: *precache* del shell + *cache-first* para `/_next/static/**` y `/worklets/**`. Versionado por hash del build; `skipWaiting` solo tras confirmar el usuario ("Nueva versión disponible"). |
 | Registro | `src/components/pwa/sw-register.tsx` (client component), solo en producción. |
 | Wake Lock | `navigator.wakeLock.request("screen")` en modo escenario (RF-U03), con *fallback* silencioso. |
+| Hosting | **GitHub Pages** como sitio de proyecto: la app vive bajo `/AppAfinador` (ADR-11). |
+| Base path | `NEXT_PUBLIC_BASE_PATH` (vacío en local, `/AppAfinador` en CI) → `basePath` de Next. Next solo prefija `next/link` y `/_next/*`; el resto de URLs absolutas a `public/` pasan por `withBase()` (`src/lib/base-path.ts`): worklet, registro del SW (con `scope`), manifest (`start_url`, `scope`, iconos) e iconos del `<head>`. El SW deduce su base de `registration.scope`; `build-sw.mjs` prefija la lista de precache. |
+
+### 8.1 CI/CD (RNF-09) — `.github/workflows/ci.yml`
+
+```
+push / pull_request
+   │
+   ▼
+quality ── npm ci → typecheck → lint → test:coverage
+   │
+   ▼
+e2e ────── build con NEXT_PUBLIC_BASE_PATH=/AppAfinador → Playwright (Chromium, Firefox, WebKit)
+   │         contra serve-out con BASE_PATH=/AppAfinador → sube out/ como artefacto de Pages
+   ▼  (solo push a master)
+deploy ─── actions/deploy-pages → https://cbedoyaramirez.github.io/AppAfinador/
+```
+
+En Linux el WebKit de Playwright sí tiene Web Audio, así que en CI también corren las pruebas `@audio` en WebKit; en Windows se excluyen.
 
 ---
 
@@ -470,6 +489,7 @@ Afinador/
 | ADR-08 | `getUserMedia` sin echoCancellation/noiseSuppression/AGC | El procesado de voz altera el pitch y la dinámica | Valores por defecto del navegador |
 | ADR-09 | Tablas derivadas de MIDI + temperamento calculado desde razones | Una sola fuente de verdad, recalculable con A4 | Tablas de Hz hardcodeadas |
 | ADR-10 | Inyección de micrófono vía `addInitScript` en E2E | Determinista y funciona en los 3 motores | Solo flags de Chromium |
+| ADR-11 | GitHub Pages + GitHub Actions para desplegar | Sin cuentas ni secretos extra; el artefacto desplegado es el mismo build probado por los E2E | Vercel/Netlify (URL en la raíz, pero requieren vincular otra cuenta) |
 
 ---
 

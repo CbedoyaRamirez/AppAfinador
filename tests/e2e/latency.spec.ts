@@ -5,7 +5,7 @@ import { installFakeMic, setTone, startMic } from "./helpers/fake-mic";
 
 test("latency p95 stays below 50 ms while the pitch moves", async ({ page }) => {
   await installFakeMic(page, { frequency: 110, type: "sawtooth" });
-  await page.goto("/tuner?debug=1");
+  await page.goto("tuner?debug=1");
   await page.getByRole("radio", { name: "Cromático" }).click();
   await startMic(page);
   for (let i = 0; i < 12; i++) {

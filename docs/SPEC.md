@@ -279,6 +279,7 @@ Extremos: C4 261.63 Hz (celda 1 blow) – C#7 2217.46 Hz (celda 12 blow + slide)
 | RNF-06 | **Privacidad**: el audio nunca sale del dispositivo. No hay grabación, subida ni analítica de audio. |
 | RNF-07 | **Compatibilidad**: Chrome/Edge (últimas 2), Safari iOS/macOS 16+, Firefox (últimas 2). Requiere contexto seguro (HTTPS) para `getUserMedia` y `AudioWorklet`. |
 | RNF-08 | **Calidad**: `npm run typecheck`, `npm run lint` y `npm run test` en verde antes de cualquier commit o cambio de fase. Los E2E Playwright en verde antes de una release. |
+| RNF-09 | **CI/CD**: cada *push* y *pull request* ejecuta en GitHub Actions typecheck, lint, tests unitarios con cobertura (≥ 95 % en `src/dsp` y `src/instruments`) y E2E en Chromium, Firefox y WebKit. El despliegue a **GitHub Pages** (https://cbedoyaramirez.github.io/AppAfinador/) solo ocurre desde `master` con todo en verde, y publica **exactamente el build que probaron los E2E**. |
 
 ---
 

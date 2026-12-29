@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { withBase } from "@/lib/base-path";
 
 /**
  * Registers the service worker in production builds and offers updates
@@ -23,7 +24,7 @@ export function ServiceWorker() {
     navigator.serviceWorker.addEventListener("controllerchange", onControllerChange);
 
     navigator.serviceWorker
-      .register("/sw.js")
+      .register(withBase("/sw.js"), { scope: withBase("/") })
       .then((registration) => {
         // Only an *update* waits; the very first install activates directly.
         const track = (worker: ServiceWorker | null) => {

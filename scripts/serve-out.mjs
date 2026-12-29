@@ -8,6 +8,8 @@ import path from "node:path";
 
 const ROOT = path.resolve("out");
 const PORT = Number(process.env.PORT ?? 4320);
+// Serve under a sub-path like GitHub Pages does (BASE_PATH=/AppAfinador).
+const BASE = (process.env.BASE_PATH ?? "").replace(/\/+$/, "");
 const TYPES = {
   ".html": "text/html; charset=utf-8",
   ".js": "text/javascript",
@@ -33,7 +35,15 @@ function resolveFile(pathname) {
 
 http
   .createServer((req, res) => {
-    const pathname = decodeURIComponent(new URL(req.url ?? "/", "http://localhost").pathname);
+    let pathname = decodeURIComponent(new URL(req.url ?? "/", "http://localhost").pathname);
+    if (BASE) {
+      if (pathname === "/" || pathname === BASE) {
+        res.writeHead(302, { location: `${BASE}/` });
+        res.end();
+        return;
+      }
+      pathname = pathname.startsWith(`${BASE}/`) ? pathname.slice(BASE.length) : "/__outside_base__";
+    }
     const file = resolveFile(pathname);
     if (!file) {
       const notFound = path.join(ROOT, "404.html");
@@ -47,4 +57,4 @@ http
     });
     fs.createReadStream(file).pipe(res);
   })
-  .listen(PORT, () => console.log(`serving out/ on http://localhost:${PORT}`));
+  .listen(PORT, () => console.log(`serving out/ on http://localhost:${PORT}${BASE}/`));

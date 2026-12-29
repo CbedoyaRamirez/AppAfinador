@@ -19,7 +19,8 @@ No se escribe código de implementación sin que la fase correspondiente esté *
 | Sprint 1 — Core DSP | `src/dsp` + `tests/dsp` | ✅ Aprobado (2026-12-29) |
 | Sprint 2 — Audio Engine & Tuner UI | `src/audio`, `src/state`, `/tuner` | ✅ Completado (pendiente de prueba manual) |
 | Sprint 3 — Harmonica Tester | `src/instruments/harmonica`, `/harmonica` | ✅ Completado (pendiente de prueba con armónica real) |
-| Sprint 4 — PWA, calibración y E2E | `/settings`, SW, tono, `tests/e2e` | ✅ Completado (pendiente de aprobación) |
+| Sprint 4 — PWA, calibración y E2E | `/settings`, SW, tono, `tests/e2e` | ✅ Completado |
+| Sprint 5 — CI/CD y GitHub Pages | `.github/workflows/ci.yml`, base path | 🚧 En curso |
 
 Al cerrar cada fase o sprint: actualiza esta tabla, detente y pide confirmación antes de continuar.
 
@@ -57,6 +58,10 @@ Versiones verificadas con `npm view` el 2026-12-29. Fíjalas al crear `package.j
 | E2E | Desde el Sprint 4, `npm run test:e2e` en verde antes de una release. |
 
 Nunca uses `--no-verify` ni desactives reglas de lint o tests para pasar un gate. Si un gate falla, se arregla la causa.
+
+**CI/CD:** GitHub Actions (`.github/workflows/ci.yml`) repite los gates y los E2E en cada push y PR. No se fusiona a `master` con la CI en rojo: cada push a `master` despliega a GitHub Pages (https://cbedoyaramirez.github.io/AppAfinador/).
+
+**Base path:** la app se publica bajo `/AppAfinador`. Toda URL absoluta a `public/` (worklet, SW, manifest, iconos) pasa por `withBase()` de `src/lib/base-path.ts`; `next/link` y `/_next/*` ya los prefija Next. En E2E se navega con rutas relativas (`page.goto("tuner")`).
 
 ## Convenciones
 - **Idioma:** documentación en español; código, identificadores, comentarios y mensajes de commit en inglés.
